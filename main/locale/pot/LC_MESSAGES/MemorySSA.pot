@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LLVM main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 11:32+0000\n"
+"POT-Creation-Date: 2026-11-30 21:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -145,12 +145,12 @@ msgstr ""
 
 #: ../../../MemorySSA.md:89
 msgid ""
-"An example of all of this overlaid on LLVM IR (obtained by running `opt -"
-"passes='print<memoryssa>' -disable-output` on an `.ll` file) is below. When "
-"viewing this example, it may be helpful to view it in terms of clobbers. The "
-"operands of a given `MemoryAccess` are all (potential) clobbers of said "
-"`MemoryAccess`, and the value produced by a `MemoryAccess` can act as a "
-"clobber for other `MemoryAccess`es."
+"An example of all of this overlaid on LLVM IR (obtained by running `opt "
+"-passes='print<memoryssa-walker>' -disable-output` on an `.ll` file) is "
+"below. When viewing this example, it may be helpful to view it in terms of "
+"clobbers. The operands of a given `MemoryAccess` are all (potential) "
+"clobbers of said `MemoryAccess`, and the value produced by a `MemoryAccess` "
+"can act as a clobber for other `MemoryAccess`es."
 msgstr ""
 
 #: ../../../MemorySSA.md:96
@@ -158,8 +158,8 @@ msgid ""
 "If a `MemoryAccess` is a *clobber* of another, it means that these two "
 "`MemoryAccess`es may access the same memory. For example, `x = MemoryDef(y)` "
 "means that `x` potentially modifies memory that `y` modifies/constrains (or "
-"has modified / constrained). In the same manner, `a = MemoryPhi({BB1,b},{BB2,"
-"c})` means that anyone that uses `a` is accessing memory potentially "
+"has modified / constrained). In the same manner, `a = MemoryPhi({BB1,b},"
+"{BB2,c})` means that anyone that uses `a` is accessing memory potentially "
 "modified / constrained by either `b` or `c` (or both).  And finally, "
 "`MemoryUse(x)` means that this use accesses memory that `x` has modified / "
 "constrained (as an example, think that if `x = MemoryDef(...)` and "
@@ -175,32 +175,34 @@ msgid ""
 "operation."
 msgstr ""
 
-#: ../../../MemorySSA.md:151
+#: ../../../MemorySSA.md:150
 msgid ""
 "The `MemorySSA` IR is shown in comments that precede the instructions they "
 "map to (if such an instruction exists). For example, `1 = "
 "MemoryDef(liveOnEntry)` is a `MemoryAccess` (specifically, a `MemoryDef`), "
 "and it describes the LLVM instruction `store i8 0, ptr %p3`. Other places in "
 "`MemorySSA` refer to this particular `MemoryDef` as `1` (much like how one "
-"can refer to `load i8, ptr"
+"can refer to `load i8, ptr %p1` in LLVM with `%0`). Again, `MemoryPhi`s "
+"don't correspond to any LLVM Instruction, so the line directly below a "
+"`MemoryPhi` isn't special. `print<memoryssa-walker>` also asks the walker "
+"for the clobber of each `MemoryUse` and `MemoryDef`, and prints it after `- "
+"clobbered by`. For a `MemoryDef`, the optimized access the walker cached is "
+"also printed after `->` (see [Use and Def optimization](#use-and-def-"
+"optimization))."
 msgstr ""
 
-#: ../../../MemorySSA.md:157
-msgid "Instruction, so the line directly below a `MemoryPhi` isn't special."
-msgstr ""
-
-#: ../../../MemorySSA.md:159
+#: ../../../MemorySSA.md:162
 msgid "Going from the top down:"
 msgstr ""
 
-#: ../../../MemorySSA.md:161
+#: ../../../MemorySSA.md:164
 msgid ""
-"`6 = MemoryPhi({entry,1},{if.end,4})` notes that, when entering `while."
-"cond`, the reaching definition for it is either `1` or `4`. This `MemoryPhi` "
-"is referred to in the textual IR by the number `6`."
+"`6 = MemoryPhi({entry,1},{if.end,4})` notes that, when entering "
+"`while.cond`, the reaching definition for it is either `1` or `4`. This "
+"`MemoryPhi` is referred to in the textual IR by the number `6`."
 msgstr ""
 
-#: ../../../MemorySSA.md:164
+#: ../../../MemorySSA.md:167
 msgid ""
 "`2 = MemoryDef(6)` notes that `store i8 0, ptr %p1` is a definition, and its "
 "reaching definition before it is `6`, or the `MemoryPhi` after `while.cond`. "
@@ -209,31 +211,31 @@ msgid ""
 "to a separate, disambiguated `MemoryPhi`.)"
 msgstr ""
 
-#: ../../../MemorySSA.md:169
+#: ../../../MemorySSA.md:172
 msgid ""
 "`3 = MemoryDef(6)` notes that `store i8 0, ptr %p2` is a definition; its "
 "reaching definition is also `6`."
 msgstr ""
 
-#: ../../../MemorySSA.md:171
+#: ../../../MemorySSA.md:174
 msgid ""
 "`5 = MemoryPhi({if.then,2},{if.else,3})` notes that the clobber before this "
 "block could either be `2` or `3`."
 msgstr ""
 
-#: ../../../MemorySSA.md:173
+#: ../../../MemorySSA.md:176
 msgid ""
 "`MemoryUse(5)` notes that `load i8, ptr %p1` is a use of memory, and that "
 "it's clobbered by `5`."
 msgstr ""
 
-#: ../../../MemorySSA.md:175
+#: ../../../MemorySSA.md:178
 msgid ""
 "`4 = MemoryDef(5)` notes that `store i8 2, ptr %p2` is a definition; its "
 "reaching definition is `5`."
 msgstr ""
 
-#: ../../../MemorySSA.md:177
+#: ../../../MemorySSA.md:180
 msgid ""
 "`MemoryUse(1)` notes that `load i8, ptr %p3` is just a user of memory, and "
 "the last thing that could clobber this use is above `while.cond` (e.g. the "
@@ -242,17 +244,17 @@ msgid ""
 "since then."
 msgstr ""
 
-#: ../../../MemorySSA.md:183
+#: ../../../MemorySSA.md:186
 msgid ""
 "As an aside, `MemoryAccess` is a `Value` mostly for convenience; it's not "
 "meant to interact with LLVM IR."
 msgstr ""
 
-#: ../../../MemorySSA.md:186
+#: ../../../MemorySSA.md:189
 msgid "Design of MemorySSA"
 msgstr ""
 
-#: ../../../MemorySSA.md:188
+#: ../../../MemorySSA.md:191
 msgid ""
 "`MemorySSA` is an analysis that can be built for any arbitrary function. "
 "When it's built, it does a pass over the function's IR in order to build up "
@@ -261,17 +263,17 @@ msgid ""
 "`MemoryAccess` for any given `Instruction` ."
 msgstr ""
 
-#: ../../../MemorySSA.md:194
+#: ../../../MemorySSA.md:197
 msgid ""
 "When `MemorySSA` is done building, it also hands you a `MemorySSAWalker` "
 "that you can use (see below)."
 msgstr ""
 
-#: ../../../MemorySSA.md:198
+#: ../../../MemorySSA.md:201
 msgid "The walker"
 msgstr ""
 
-#: ../../../MemorySSA.md:200
+#: ../../../MemorySSA.md:203
 msgid ""
 "A structure that helps `MemorySSA` do its job is the `MemorySSAWalker`, or "
 "the walker, for short. The goal of the walker is to provide answers to "
@@ -279,14 +281,14 @@ msgid ""
 "example, given:"
 msgstr ""
 
-#: ../../../MemorySSA.md:218
+#: ../../../MemorySSA.md:221
 msgid ""
 "The store to `%a` is clearly not a clobber for the store to `%b`. It would "
 "be the walker's goal to figure this out, and return `liveOnEntry` when "
 "queried for the clobber of `MemoryAccess` `2`."
 msgstr ""
 
-#: ../../../MemorySSA.md:222
+#: ../../../MemorySSA.md:225
 msgid ""
 "By default, `MemorySSA` provides a walker that can optimize `MemoryDef`s and "
 "`MemoryUse`s by consulting whatever alias analysis stack you happen to be "
@@ -296,24 +298,24 @@ msgid ""
 "nodes, etc)."
 msgstr ""
 
-#: ../../../MemorySSA.md:228
+#: ../../../MemorySSA.md:231
 msgid "Default walker APIs"
 msgstr ""
 
-#: ../../../MemorySSA.md:230
+#: ../../../MemorySSA.md:233
 msgid ""
 "There are two main APIs used to retrieve the clobbering access using the "
 "walker:"
 msgstr ""
 
-#: ../../../MemorySSA.md:232
+#: ../../../MemorySSA.md:235
 msgid ""
 "`MemoryAccess *getClobberingMemoryAccess(MemoryAccess *MA);` return the "
 "clobbering memory access for `MA`, caching all intermediate results computed "
 "along the way as part of each access queried."
 msgstr ""
 
-#: ../../../MemorySSA.md:236
+#: ../../../MemorySSA.md:239
 msgid ""
 "`MemoryAccess *getClobberingMemoryAccess(MemoryAccess *MA, const "
 "MemoryLocation &Loc);` returns the access clobbering memory location `Loc`, "
@@ -321,11 +323,11 @@ msgid ""
 "a specific memory access, there are no results that can be cached."
 msgstr ""
 
-#: ../../../MemorySSA.md:241
+#: ../../../MemorySSA.md:244
 msgid "Locating clobbers yourself"
 msgstr ""
 
-#: ../../../MemorySSA.md:243
+#: ../../../MemorySSA.md:246
 msgid ""
 "If you choose to make your own walker, you can find the clobber for a "
 "`MemoryAccess` by walking every `MemoryDef` that dominates said "
@@ -336,11 +338,11 @@ msgid ""
 "`MemoryDef` or `MemoryPhi` of said `MemoryDef`."
 msgstr ""
 
-#: ../../../MemorySSA.md:252
+#: ../../../MemorySSA.md:255
 msgid "Use and Def optimization"
 msgstr ""
 
-#: ../../../MemorySSA.md:254
+#: ../../../MemorySSA.md:257
 msgid ""
 "`MemoryUse`s keep a single operand, which is their defining or optimized "
 "access. Traditionally `MemorySSA` optimized `MemoryUse`s at build-time, up "
@@ -351,13 +353,14 @@ msgid ""
 "walking, value numbering, etc, faster and easier. As of [this revision]"
 "(https://reviews.llvm.org/D121381), the default was changed to not optimize "
 "uses at build time, in order to provide the option to reduce compile-time if "
-"the walking is not necessary in a pass. Most users call the new API "
-"`ensureOptimizedUses()` to keep the previous behavior and do a one-time "
-"optimization of `MemoryUse`s, if this was not done before. New pass users "
-"are recommended to call `ensureOptimizedUses()`."
+"the walking is not necessary in a pass. Passes that need the clobber of a "
+"`MemoryUse` query the walker with `getClobberingMemoryAccess()`, which "
+"optimizes the use on demand and caches the result. The defining access of a "
+"`MemoryUse` is therefore only guaranteed to be its nearest dominating "
+"`MemoryDef` or `MemoryPhi`, not its clobber."
 msgstr ""
 
-#: ../../../MemorySSA.md:270
+#: ../../../MemorySSA.md:274
 msgid ""
 "Initially it was not possible to optimize `MemoryDef`s in the same way, as "
 "we restricted `MemorySSA` to one operand per access. This was changed and "
@@ -371,30 +374,30 @@ msgid ""
 "complexity and is not done by default."
 msgstr ""
 
-#: ../../../MemorySSA.md:283
+#: ../../../MemorySSA.md:287
 msgid ""
 "A walk of the uses for any MemoryDef can find the accesses that were "
 "optimized to it. A code snippet for such a walk looks like this:"
 msgstr ""
 
-#: ../../../MemorySSA.md:301
+#: ../../../MemorySSA.md:305
 msgid ""
 "When `MemoryUse`s are optimized, for a given store,  you can find all loads "
 "clobbered by that store by walking the immediate and transitive uses of the "
 "store."
 msgstr ""
 
-#: ../../../MemorySSA.md:325
+#: ../../../MemorySSA.md:329
 msgid ""
 "An example of similar traversals can be found in the DeadStoreElimination "
 "pass."
 msgstr ""
 
-#: ../../../MemorySSA.md:327
+#: ../../../MemorySSA.md:331
 msgid "Invalidation and updating"
 msgstr ""
 
-#: ../../../MemorySSA.md:329
+#: ../../../MemorySSA.md:333
 msgid ""
 "Because `MemorySSA` keeps track of LLVM IR, it needs to be updated whenever "
 "the IR is updated. \"Update\", in this case, includes the addition, "
@@ -406,17 +409,17 @@ msgid ""
 "`MemoryAccesses`es."
 msgstr ""
 
-#: ../../../MemorySSA.md:339
+#: ../../../MemorySSA.md:343
 msgid "Phi placement"
 msgstr ""
 
-#: ../../../MemorySSA.md:341
+#: ../../../MemorySSA.md:345
 msgid ""
 "`MemorySSA` only places `MemoryPhi`s where they're actually needed. That is, "
 "it is a pruned SSA form, like LLVM's SSA form.  For example, consider:"
 msgstr ""
 
-#: ../../../MemorySSA.md:377
+#: ../../../MemorySSA.md:381
 msgid ""
 "Because we removed the stores from `if.then` and `if.else`, a `MemoryPhi` "
 "for `if.end` would be pointless, so we don't place one. So, if you need to "
@@ -424,18 +427,18 @@ msgid ""
 "`MemoryPhi` for `if.end`."
 msgstr ""
 
-#: ../../../MemorySSA.md:382
+#: ../../../MemorySSA.md:386
 msgid ""
 "If it turns out that this is a large burden, we can just place `MemoryPhi`s "
 "everywhere. Because we have Walkers that are capable of optimizing above "
 "said phis, doing so shouldn't prohibit optimizations."
 msgstr ""
 
-#: ../../../MemorySSA.md:387
+#: ../../../MemorySSA.md:391
 msgid "Non-Goals"
 msgstr ""
 
-#: ../../../MemorySSA.md:389
+#: ../../../MemorySSA.md:393
 msgid ""
 "`MemorySSA` is meant to reason about the relation between memory operations, "
 "and enable quicker querying. It isn't meant to be the single source of truth "
@@ -444,21 +447,21 @@ msgid ""
 "operations, as in:"
 msgstr ""
 
-#: ../../../MemorySSA.md:412
+#: ../../../MemorySSA.md:416
 msgid ""
 "Going solely by `MemorySSA`'s analysis, hoisting the `load` to `entry` may "
 "seem legal. Because it's a volatile load, though, it's not."
 msgstr ""
 
-#: ../../../MemorySSA.md:416
+#: ../../../MemorySSA.md:420
 msgid "Design tradeoffs"
 msgstr ""
 
-#: ../../../MemorySSA.md:418
+#: ../../../MemorySSA.md:422
 msgid "Precision"
 msgstr ""
 
-#: ../../../MemorySSA.md:420
+#: ../../../MemorySSA.md:424
 msgid ""
 "`MemorySSA` in LLVM deliberately trades off precision for speed. Let us "
 "think about memory variables as if they were disjoint partitions of the "
@@ -467,7 +470,7 @@ msgid ""
 "disjoint portion of the memory)"
 msgstr ""
 
-#: ../../../MemorySSA.md:426
+#: ../../../MemorySSA.md:430
 msgid ""
 "First, because alias analysis results conflict with each other, and each "
 "result may be what an analysis wants (IE TBAA may say no-alias, and "
@@ -480,11 +483,11 @@ msgid ""
 "variables, phi nodes, etc."
 msgstr ""
 
-#: ../../../MemorySSA.md:437
+#: ../../../MemorySSA.md:441
 msgid "Each of these variables may be clobbered at multiple def sites."
 msgstr ""
 
-#: ../../../MemorySSA.md:439
+#: ../../../MemorySSA.md:443
 msgid ""
 "To give an example, if you were to split up struct fields into individual "
 "variables, all aliasing operations that may-def multiple struct fields, will "
@@ -492,7 +495,7 @@ msgid ""
 "stores, etc)."
 msgstr ""
 
-#: ../../../MemorySSA.md:444
+#: ../../../MemorySSA.md:448
 msgid ""
 "Experience with SSA forms for memory in other compilers has shown that it is "
 "simply not possible to do this precisely, and in fact, doing it precisely is "
@@ -500,7 +503,7 @@ msgid ""
 "of virtual variables and phi nodes."
 msgstr ""
 
-#: ../../../MemorySSA.md:449
+#: ../../../MemorySSA.md:453
 msgid ""
 "So we partition.  At the point at which you partition, again, experience has "
 "shown us there is no point in partitioning to more than one variable.  It "
@@ -508,15 +511,15 @@ msgid ""
 "disambiguate further anyway."
 msgstr ""
 
-#: ../../../MemorySSA.md:454
+#: ../../../MemorySSA.md:458
 msgid "As a result, LLVM partitions to one variable."
 msgstr ""
 
-#: ../../../MemorySSA.md:456
+#: ../../../MemorySSA.md:460
 msgid "Precision in practice"
 msgstr ""
 
-#: ../../../MemorySSA.md:458
+#: ../../../MemorySSA.md:462
 msgid ""
 "In practice, there are implementation details in LLVM that also affect the "
 "results' precision provided by `MemorySSA`. For example, AliasAnalysis has "
@@ -539,17 +542,17 @@ msgid ""
 "isolation."
 msgstr ""
 
-#: ../../../MemorySSA.md:478
+#: ../../../MemorySSA.md:482
 msgid "LLVM Developers Meeting presentations"
 msgstr ""
 
-#: ../../../MemorySSA.md:480
+#: ../../../MemorySSA.md:484
 msgid ""
 "[2016 LLVM Developers' Meeting: G. Burgess - MemorySSA in Five Minutes]"
 "(https://www.youtube.com/watch?v=bdxWmryoHak)."
 msgstr ""
 
-#: ../../../MemorySSA.md:481
+#: ../../../MemorySSA.md:485
 msgid ""
 "[2020 LLVM Developers' Meeting: S. Baziotis & S. Moll - Finding Your Way "
 "Around the LLVM Dependence Analysis Zoo](https://www.youtube.com/watch?"
