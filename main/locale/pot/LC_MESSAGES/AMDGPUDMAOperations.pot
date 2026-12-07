@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LLVM main\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 19:47+0000\n"
+"POT-Creation-Date: 2026-12-07 21:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -46,10 +46,10 @@ msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:19
 msgid ""
-"Each GFX9 DMA instruction has a synchronous counterpart (e.g., `@llvm.amdgcn."
-"load.to.lds` for `@llvm.amdgcn.load.async.to.lds`). The synchronous variants "
-"perform the same operation, but the compiler automatically ensures "
-"completion before their side-effects are used."
+"Each GFX9 DMA instruction has a synchronous counterpart (e.g., "
+"`@llvm.amdgcn.load.to.lds` for `@llvm.amdgcn.load.async.to.lds`). The "
+"synchronous variants perform the same operation, but the compiler "
+"automatically ensures completion before their side-effects are used."
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:24
@@ -60,7 +60,7 @@ msgid ""
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:27
-msgid "**Flat/Global Addressing**"
+msgid "Flat/Global Addressing"
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:38
@@ -83,8 +83,8 @@ msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:48
 msgid ""
-"`@llvm.amdgcn.load[.async].to.lds.p7` (buffer pointer) is lowered to `@llvm."
-"amdgcn.raw.ptr.buffer.load[.async].lds` before instruction selection."
+"`@llvm.amdgcn.load[.async].to.lds.p7` (buffer pointer) is lowered to "
+"`@llvm.amdgcn.raw.ptr.buffer.load[.async].lds` before instruction selection."
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:60
@@ -92,7 +92,7 @@ msgid "This is identical to `@llvm.amdgcn.load[.async].to.lds.p1`."
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:62
-msgid "**Buffer Addressing**"
+msgid "Buffer Addressing"
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:77
@@ -127,35 +127,166 @@ msgid ""
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:94
-msgid "**Global Addressing**"
+msgid "Global Addressing"
 msgstr ""
 
 #: ../../../AMDGPUDMAOperations.md:105
-msgid "The bit-size encoded in the name can be 8, 32, 64 or 128."
-msgstr ""
-
-#: ../../../AMDGPUDMAOperations.md:107
 msgid ""
 "Loads data from global memory to LDS. The `%offset` is applied to both the "
 "global and LDS addresses."
 msgstr ""
 
-#: ../../../AMDGPUDMAOperations.md:110
-msgid ""
-"The `cluster` variants add a `%m0` argument for workgroup broadcast. The "
-"broadcast mask selects which workgroups within a cluster participate in the "
-"load."
-msgstr ""
-
-#: ../../../AMDGPUDMAOperations.md:121
+#: ../../../AMDGPUDMAOperations.md:116
 msgid "Stores data from LDS to global memory."
 msgstr ""
 
-#: ../../../AMDGPUDMAOperations.md:123
-msgid "**Tensor Addressing**"
+#: ../../../AMDGPUDMAOperations.md:118
+msgid "The bit-size encoded in the name can be 8, 32, 64 or 128."
 msgstr ""
 
-#: ../../../AMDGPUDMAOperations.md:135
+#: ../../../AMDGPUDMAOperations.md:122
+msgid "Cluster Multicast Loads"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:124
+msgid ""
+"The `.cluster` variant is a *multicast load* that allows workgroups in a "
+"{ref}`cluster <amdgpu-clusters>` to reuse data from the same global load and "
+"write it into their respective LDS. Each lane in a wave supplies its own "
+"global source address and LDS destination address."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:129
+msgid "The mask is wave-uniform and passed in the `M0` register:"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:131
+msgid ""
+"Bits `[15:0]` are the *workgroup multicast mask*: bit `i` indicates the "
+"workgroup with cluster index `i`. Each workgroup that wants to participate "
+"in the multicast must set its own bit and all participating workgroups must "
+"supply an identical mask. If the mask is all-zero, the operation is "
+"performed as an ordinary load."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:136
+msgid ""
+"Bit `[16]` selects the timeout behavior. When clear, a target-defined "
+"timeout is used: operations arriving within that window may return data from "
+"the same global load. When set, an *early timeout* is used: outstanding "
+"loads are completed as soon as data is available."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:141
+msgid ""
+"Completion is tracked using {ref}`asyncmarks<amdgpu-async-operations>`. Each "
+"participating thread receives a copy of the loaded data into its own "
+"workgroup's LDS at `%lds_base` plus `%offset`. In the memory model, this "
+"behaves in the same way as an equivalent non-multicast operation (except as "
+"noted in {ref}`amdgpu-multicast-false-sharing`)."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:147
+msgid ""
+"Completion of a multicast load operation does not establish any "
+"synchronization with the participating workgroups. The application must "
+"separately synchronize across the participating workgroups if required."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:151
+msgid "Reuse of Global Load Data"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:153
+msgid ""
+"Two multicast load operations are candidates for returning data from the "
+"same global load if they satisfy the following necessary conditions:"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:155
+msgid ""
+"The bytes in global memory accessed by the two operations fall within the "
+"same naturally aligned range of 256 bytes."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:157
+msgid ""
+"Either both loads originate from converged dynamic instances in the same "
+"wave, or they originate from different participating workgroups."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:160
+msgid ""
+"Convergence implies that within a wave, the global load is not reused across "
+"two multicast loads performed by the same thread, or two multicast loads "
+"performed by different threads but at different points in the execution."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:164
+msgid ""
+"Whether the global load is reused for two operations depends on "
+"implementation details such as target-defined matching criteria, timeout, "
+"availability of tracking slots, etc."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:168
+msgid "Target Support"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:170
+msgid ""
+"The `cluster` variants are only available on targets that have the `mcast-"
+"load-insts` subtarget feature (e.g., GFX1250). Using them on any other "
+"target is not supported. Note that this feature is distinct from workgroup "
+"cluster support itself: a target may support clusters without providing "
+"these multicast load instructions."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:176
+msgid ""
+"On the `gfx1250-strict` subtarget, the mask is always forced to zero and no "
+"multicast occurs, regardless of the value supplied."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:181
+msgid "False Sharing on GFX1250 and GFX1251"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:183
+msgid ""
+"On `gfx1250` and `gfx1251`, multicast loads are tracked in naturally aligned "
+"blocks of 256 bytes, and the tracking itself is not managed by the usual "
+"cache invalidation mechanisms. It is possible for a multicast load to return "
+"stale data that was originally loaded by a different multicast load "
+"accessing the same block of bytes. This can happen even in a program with no "
+"data race, and the usual release/acquire synchronization may not be "
+"sufficient to prevent it. This behaviour is specific to gfx1250 and gfx1251 "
+"architectures."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:191
+msgid ""
+"These stale reads cannot happen in a program that satisfies at least one of "
+"the following sufficient conditions:"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:194
+msgid ""
+"Memory locations accessed by multicast loads are not modified during the "
+"lifetime of the dispatch that is executing those loads."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:196
+msgid ""
+"The program is race free when assuming that every multicast load is extended "
+"to an entire naturally aligned block of 256 bytes."
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:199
+msgid "Tensor Addressing"
+msgstr ""
+
+#: ../../../AMDGPUDMAOperations.md:211
 msgid ""
 "Loads or stores data between global memory and LDS using a tensor descriptor "
 "(D#). The descriptor is split across multiple groups. GFX1250 supports up to "
@@ -163,19 +294,19 @@ msgid ""
 "zero-initialized."
 msgstr ""
 
-#: ../../../AMDGPUDMAOperations.md:140
+#: ../../../AMDGPUDMAOperations.md:216
 msgid ""
 "The descriptor carries global and LDS addresses in integer vectors. These "
 "intrinsics may access ordinary memory; their effects are not limited to "
 "pointer arguments or inaccessible memory."
 msgstr ""
 
-#: ../../../AMDGPUDMAOperations.md:144
+#: ../../../AMDGPUDMAOperations.md:220
 msgid ""
 "Despite the absence of `.async` in their names, these intrinsics are "
 "asynchronous."
 msgstr ""
 
-#: ../../../AMDGPUDMAOperations.md:147
+#: ../../../AMDGPUDMAOperations.md:223
 msgid "All arguments must be wave-uniform."
 msgstr ""
