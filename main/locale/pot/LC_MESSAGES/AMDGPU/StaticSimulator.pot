@@ -1,0 +1,421 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2003-2026, LLVM Project
+# This file is distributed under the same license as the LLVM package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: LLVM main\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 17:46+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../../../AMDGPU/StaticSimulator.md:3
+msgid "AMDGPU Static Performance Simulator"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:5
+msgid "Introduction"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:7
+msgid ""
+"AMDGPUSim is a standalone AMDGPU static performance simulator library. It "
+"provides cycle-accurate simulation of instruction execution, tracking stalls "
+"from various sources including functional unit contention, memory latencies, "
+"and WMMA co-execution rules. Each function is simulated in a single pass "
+"over its blocks in layout order."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:13
+msgid "Enabling the Static Simulator"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:15
+msgid ""
+"The `AMDGPUStaticSimulator` pass is off by default and can be enabled with `-"
+"amdgpu-enable-static-simulator`. It currently supports only gfx1250."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:35
+msgid ""
+"The simulator models expert scheduling mode. It emits a warning for "
+"functions where expert scheduling mode is not enabled, because its estimates "
+"may be overly optimistic."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:39
+msgid "Expected Output"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:41
+msgid ""
+"For each analyzed function, the pass prints a report to stderr in assembly "
+"comment style:"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:44
+msgid ""
+"**Raw Metrics**: instruction, byte, cycle, and stall totals, the stall "
+"breakdown by source, wait counts, and WMMA co-execution utilization"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:46
+msgid "**Instruction Breakdown**: counts per instruction class"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:47
+msgid "**Derived Metrics**: compute IPC and stall ratio"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:48
+msgid ""
+"**Block Metrics**: the same counts and stalls for each block in layout order"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:50
+msgid ""
+"For example, a kernel that loads two bf16 matrices and chains two WMMAs "
+"reports:"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:69
+msgid ""
+"With the verbose options, each instruction also prints its class, unit, "
+"latency, stall breakdown, and WMMA window state. See Verbose Logging below."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:72
+msgid "Architecture"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:103
+msgid "Core Library"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:105
+msgid ""
+"The core library, `LLVMAMDGPUSim`, contains the simulator logic with no "
+"dependencies on LLVM CodeGen or MC layers."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:108
+msgid "Simulator Interface"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:110
+msgid ""
+"**`SimInst`**: a lightweight handle on one source instruction, carrying the "
+"few properties the simulator reads most often."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:112
+msgid ""
+"**`SimInstInfo`**: the interface through which the simulator learns about an "
+"instruction: how long it occupies its unit, what it waits on, and how it can "
+"co-execute with WMMA. The simulator never inspects instructions directly, so "
+"a new instruction source only needs a new implementation of this interface."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:117
+msgid "**`HWModel`**: per-target hardware limits, such as memory queue depths."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:118
+msgid ""
+"**`GPUSimState`**: the simulation state owned by `Simulator`, such as the "
+"current cycle, busy units, pending memory operations, and the active WMMA "
+"window. Tools can read it but not change it."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:121
+msgid ""
+"**`InstrSimInfo`**: the result for one instruction: its stall cycles, the "
+"main reason, and how the stall splits across sources."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:123
+msgid ""
+"**`Simulator`**: runs the simulation. It is fed one instruction at a time, "
+"advances its internal state, and reports how long the instruction stalled "
+"and why."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:126
+msgid ""
+"**`MachineInstrInfo`**: the MIR adapter, which implements `SimInstInfo` for "
+"`MachineInstr`. It lives in the AMDGPU backend rather than the core library, "
+"and draws on the backend's own instruction information, scheduling model, "
+"and WMMA co-execution rules, so the simulator and the backend scheduler "
+"share one description of the hardware."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:132
+msgid "Static Simulator Pass"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:134
+msgid ""
+"`AMDGPUStaticSimulator`, in `AMDGPUStaticSimulator.h` and "
+"`AMDGPUStaticSimulator.cpp`, is a MachineFunction pass added after branch "
+"relaxation in `GCNPassConfig::addPreEmitPass()` when `-amdgpu-enable-static-"
+"simulator` is set. For each function it:"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:138
+msgid "skips subtargets without `hasGFX1250Insts()`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:139
+msgid "warns when expert scheduling mode is not enabled"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:140
+msgid ""
+"creates a `MachineInstrInfo` adapter, a `GFX1250HWModel` from "
+"`createHWModel()`, and one `Simulator`, then walks the blocks once in layout "
+"order. Each instruction is passed to `simulateInst()`, with the next "
+"instruction as lookahead for `s_set_vgpr_msb`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:144
+msgid "aggregates `StaticSimulatorBlockMetrics` per block and for the function"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:145
+msgid "prints the `StaticSimulatorReport` to stderr"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:147
+msgid "The pass does not modify the function."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:149
+msgid "Stall Reasons"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:151
+msgid "The simulator tracks these stall sources:"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "Reason"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "Description"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`FU_BUSY`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A functional unit or VALU resource is unavailable"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`COEXEC_BLOCKED`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A WMMA co-execution window or scaled WMMA `ld_scale` slot blocks issue"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`LONG_LAT_VALU`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A long-latency VALU waits for the active WMMA window to end"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`LOLVALU_TRANS_HAZARD`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A TRANS or long-latency VALU must keep two cycles of issue spacing"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`VA_SSRC_STALL`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A SALU waits for an active VALU or WMMA SGPR read"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`VA_VDST_WAIT`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "The VA_VDST count exceeds the requested `s_waitcnt_depctr` target"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`WAITCNT`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A wait counter other than VA_VDST has not reached its threshold"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`DELAY_ALU`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A current or deferred `s_delay_alu` dependency is not ready"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`MEM_FIFO`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "A DS, VMEM, or TDM issue queue is full"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "`MSB_SET_EXPOSED`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:0
+msgid "An `s_set_vgpr_msb` that is neither fused nor masked costs one cycle"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:166
+msgid "Build Configuration"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:168
+msgid ""
+"The simulator is built if the AMDGPU backend is enabled with "
+"`LLVM_TARGETS_TO_BUILD`. When the simulator is enabled, a detailed report "
+"containing cycle information prints by default, but the per-instruction "
+"trace (`-amdgpu-static-sim-verbose`) requires an assertions build "
+"(`LLVM_ENABLE_ASSERTIONS`)."
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:174
+msgid "Verbose Logging"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:176
+msgid ""
+"With `-amdgpu-static-sim-verbose -debug-only=amdgpu-static-simulator` in an "
+"assertions build, the simulator core prints:"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:179
+msgid "**Stall result**: `AMDGPU static simulator instruction 18 stall 7`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:180
+msgid "**Unit state**: `-> LastVALUCycle = 2`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:182
+msgid "The pass adds its own logging for:"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:183
+msgid ""
+"Instruction header (cycle, opcode, class, unit, latency): `Class: VALU | "
+"Unit: VALU | Latency: 5 | ResourceCycles: 1 | Size: 4 bytes`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:185
+msgid "Stall breakdown: `Stalls: FU=7 -> Total: 7`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:186
+msgid "WMMA occupancy: `Class: WMMA | Unit: XDL | Occupancy: 8 | Window: 9`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:187
+msgid "WMMA pattern: `-> WMMA pattern: 0EIIEEIIV`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:188
+msgid "WMMA window stage: `-> WMMA[1/9] E OK`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:189
+msgid "Active WMMA: `-> ActiveWMMA: cycles 346-355 [back-to-back]`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:190
+msgid "Cycle advance: `-> Advancing cycle: 339 -> 346`"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:191
+msgid "MSB_SET fusion and exposure"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:192
+msgid "Block and function summaries"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:194
+msgid "Design Benefits"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:196
+msgid "**Clean Separation**: core simulator doesn't know about MachineInstr"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:197
+msgid "**Lazy Evaluation**: properties computed on demand, not upfront"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:198
+msgid ""
+"**Extensibility**: easy to add new instruction sources (e.g., external tools)"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:200
+msgid ""
+"**Small SimInst**: only caches frequently used fields (Class, Latency, Unit)"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:201
+msgid "**Minimal Dependencies**: core library only depends on LLVM Support"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:202
+msgid ""
+"**Encapsulated State**: `Simulator` class owns `GPUSimState`, and users "
+"inspect it via const ref"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:204
+msgid ""
+"**Configurable Logging**: simulator verbose output is controlled by "
+"`SimulatorConfig`, and the pass adds its own per-instruction and summary "
+"logging"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:208
+msgid "Future Work"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:210
+msgid "MC layer support through an `MCInstInfo` adapter"
+msgstr ""
+
+#: ../../../AMDGPU/StaticSimulator.md:211
+msgid ""
+"Per-target latencies: move the target-independent defaults among the "
+"`GFX1250` constants into a base class, with per-target subclasses such as "
+"`GFX1250Latency` overriding the values that differ. `getLatencyForClass` "
+"then becomes a member accessor on that hierarchy."
+msgstr ""
